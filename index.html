@@ -1,0 +1,1993 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="manifest" href="manifest.json"><script>
+(function(){
+var real=window.fetch.bind(window);
+function ready(f){document.body?f():addEventListener("DOMContentLoaded",f)}
+function ask(msg){ready(function(){
+ if(document.getElementById("lock"))return;
+ var o=document.createElement("div");o.id="lock";
+ o.style.cssText="position:fixed;inset:0;z-index:999;background:#09070d;color:#fff;display:flex;flex-direction:column;gap:14px;justify-content:center;padding:32px";
+ o.innerHTML='<b>Unlock your Log</b><span></span><input type="password" style="padding:14px"><button style="padding:14px">Unlock</button>';
+ o.querySelector("span").textContent=msg;
+ o.querySelector("button").onclick=function(){localStorage.setItem("jk",o.querySelector("input").value.trim());location.reload()};
+ document.body.appendChild(o)})}
+function stamp(t){ready(function(){
+ var e=document.getElementById("pub")||document.body.appendChild(document.createElement("div"));
+ e.id="pub";e.style.cssText="position:absolute;top:6px;right:10px;font-size:11px;color:#aaa";
+ e.textContent="Data from "+t})}
+window.fetch=function(u,o){
+ var s=String(u);if(s.indexOf("data?mode=")!==0)return real(u,o);
+ var k=localStorage.getItem("jk");
+ if(!k){ask("Paste your read key.");return Promise.reject(new Error("locked"))}
+ function get(f){return real("https://api.github.com/repos/Aaditya630/jarvis-data/contents/"+f+".json",{cache:"no-store",headers:{Authorization:"Bearer "+k,Accept:"application/vnd.github.raw+json"}}).then(function(r){
+  if(r.status===401||r.status===404)ask("That key did not work ("+r.status+").");
+  if(!r.ok)throw new Error(r.status);
+  return r.text().then(function(t){localStorage.setItem("d_"+f,t);return t})})}
+ function show(t,off){var d=JSON.parse(t),n=new Date(Date.now()+19800000);
+  if("nowm" in d){d.hour=n.getUTCHours();d.nowm=d.hour*60+n.getUTCMinutes()}
+  stamp(d.published+(off?" (offline)":""));
+  return new Response(JSON.stringify(d),{headers:{"Content-Type":"application/json"}})}
+ var f=s.indexOf("week")>0?"week":"auto";
+ if(f==="auto")get("week").catch(function(){});
+ return get(f).then(function(t){return show(t)},function(e){var t=localStorage.getItem("d_"+f);if(t)return show(t,true);throw e})}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>J.A.R.V.I.S. — Log</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root{
+ --accent:#c2a4ff;
+ --mint:#70e3bf;
+ --gold:#ffc04e;
+ --pink:#f5a2cd;
+ --red:#ff919b;
+ --muted:#b0aabd;
+ --light:#f8f6fc;
+ --edge:#ffffff12;
+ --surface:#ffffff08;
+ --halo:#561875;
+ --halo2:#332054;
+ --base:#07070b;
+ color-scheme:dark;
+}
+
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+html{
+ background:var(--base);
+}
+
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--light);
+ background:
+ radial-gradient(ellipse 100% 360px at 18% 0%,
+ var(--halo),transparent 94%),
+ radial-gradient(ellipse 95% 320px at 100% 40px,
+ var(--halo2),transparent 96%),
+ var(--base);
+ background-repeat:no-repeat;
+ font:500 15px/1.5 Manrope,system-ui,sans-serif;
+ -webkit-font-smoothing:antialiased;
+}
+
+body[data-page="track"]{
+ --accent:#75e8c4;
+ --halo:#124a40;
+ --halo2:#102d39;
+}
+
+body[data-page="sky"]{
+ --accent:#8bd5ff;
+ --halo:#154b78;
+ --halo2:#24345d;
+}
+
+body[data-page="week"]{
+ --accent:#c5b1ff;
+ --halo:#352868;
+ --halo2:#4b203e;
+}
+
+main{
+ max-width:600px;
+ margin:auto;
+ padding:22px 19px calc(110px + env(safe-area-inset-bottom));
+}
+
+h1,h2,h3,p{
+ margin:0;
+}
+
+h1{
+ font-size:clamp(27px,7.2vw,35px);
+ letter-spacing:-1.3px;
+ font-weight:800;
+ line-height:1.2;
+}
+
+h2{
+ font-size:18px;
+ font-weight:700;
+ letter-spacing:-.5px;
+}
+
+h3{
+ font-size:15px;
+ font-weight:600;
+}
+
+small,.muted{
+ color:var(--muted);
+ font-size:12px;
+}
+
+.date{
+ font-size:13px;
+ font-weight:500;
+ color:#d4c9e4;
+ margin-bottom:5px;
+}
+
+.heading{
+ margin-bottom:17px;
+}
+
+.section{
+ margin-top:25px;
+}
+
+.sectionHead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin-bottom:12px;
+}
+
+.surface{
+ background:
+ linear-gradient(135deg,#ffffff0e,#ffffff04);
+ border:1px solid var(--edge);
+ border-radius:23px;
+ padding:16px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+
+.tile{
+ padding:15px;
+ border:1px solid #ffffff0b;
+ border-radius:19px;
+ background:linear-gradient(145deg,#ffffff0c,#ffffff05);
+ min-width:0;
+}
+
+.tileLabel{
+ color:var(--muted);
+ font-size:12px;
+ font-weight:600;
+}
+
+.tileValue{
+ font-size:clamp(22px,5.7vw,29px);
+ font-weight:700;
+ letter-spacing:-1px;
+ line-height:1.25;
+ margin:6px 0;
+ overflow-wrap:anywhere;
+}
+
+.tileDetail{
+ font-size:11.5px;
+ color:var(--muted);
+ line-height:1.5;
+}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:11px 0;
+ border-bottom:1px solid var(--edge);
+ font-size:13.5px;
+ overflow-wrap:anywhere;
+}
+
+.row:last-child{
+ border-bottom:0;
+}
+
+.num{
+ font-variant-numeric:tabular-nums;
+}
+
+.good{color:var(--mint)}
+.bad{color:var(--red)}
+.amber{color:var(--gold)}
+.accent{color:var(--accent)}
+
+.briefing{
+ margin:15px 0 18px;
+ font-size:15px;
+ letter-spacing:-.15px;
+ line-height:1.6;
+ color:#eee9f6;
+}
+
+.briefing small{
+ display:block;
+ margin-top:6px;
+ font-size:11px;
+ color:#b6a9c7;
+}
+
+.score{
+ text-align:center;
+ padding:5px 0 15px;
+}
+
+.scoreNumber{
+ color:var(--gold);
+ font-size:clamp(52px,14vw,67px);
+ font-weight:800;
+ letter-spacing:-3.5px;
+ line-height:1.04;
+}
+
+.scoreTitle{
+ margin-top:3px;
+ font-size:15px;
+ font-weight:600;
+}
+
+.scoreDetail{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:3px;
+}
+
+.metrics{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ padding:12px 0;
+ margin-bottom:10px;
+ border-top:1px solid var(--edge);
+ border-bottom:1px solid var(--edge);
+}
+
+.metric{
+ text-align:center;
+ padding:3px 5px;
+}
+
+.metric+.metric{
+ border-left:1px solid var(--edge);
+}
+
+.metricTop{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ font-size:25px;
+ font-weight:700;
+ letter-spacing:-1px;
+}
+
+.metricName{
+ font-size:13px;
+ font-weight:600;
+ margin-top:4px;
+}
+
+.metric small{
+ display:block;
+ margin-top:3px;
+ font-size:11.5px;
+}
+
+.days{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:4px;
+ margin:8px 0 2px;
+}
+
+.day{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+}
+
+.dayRing{
+ display:grid;
+ place-items:center;
+ position:relative;
+ width:min(10vw,42px);
+ aspect-ratio:1;
+ margin:6px auto 0;
+}
+
+.dayRing svg{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+}
+
+.dayRing b{
+ font-size:13px;
+ color:#eae7f0;
+ font-weight:600;
+}
+
+.day.today b{
+ color:var(--accent);
+}
+
+.day.today:after{
+ content:"";
+ display:block;
+ width:4px;
+ height:4px;
+ border-radius:50%;
+ margin:4px auto 0;
+ background:var(--accent);
+}
+
+.alerts{
+ border-left:2px solid #e7b36b;
+ padding-left:14px;
+}
+
+.alerts .row{
+ font-size:13px;
+ line-height:1.6;
+}
+
+.timelineBar{
+ position:relative;
+ height:14px;
+ margin:14px 0 5px;
+ border-radius:8px;
+ background:#ffffff0c;
+ overflow:hidden;
+}
+
+.timelineBar i{
+ position:absolute;
+ top:0;
+ height:100%;
+ border-radius:5px;
+}
+
+.timelineBar .cursor{
+ width:2px;
+ background:white;
+ z-index:2;
+}
+
+.axis{
+ display:flex;
+ justify-content:space-between;
+ color:var(--muted);
+ font-size:10px;
+}
+
+.event{
+ display:grid;
+ grid-template-columns:9px 89px 1fr auto;
+ gap:9px;
+ align-items:center;
+ padding:13px 0;
+ border-bottom:1px solid var(--edge);
+ font-size:13px;
+}
+
+.event:last-child{
+ border:0;
+}
+
+.dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+}
+
+.eventTime{
+ color:var(--muted);
+ font-size:11px;
+}
+
+.eventName{
+ overflow-wrap:anywhere;
+}
+
+.eventState{
+ font-size:10px;
+ color:var(--muted);
+}
+
+.chart{
+ display:flex;
+ gap:9px;
+ justify-content:space-between;
+ margin:15px 0 5px;
+}
+
+.col{
+ flex:1;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:10px;
+ color:var(--muted);
+}
+
+.columnTrack{
+ width:70%;
+ height:112px;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ background:#ffffff05;
+ border-radius:8px;
+}
+
+.columnFill{
+ width:100%;
+ border-radius:8px;
+ background:linear-gradient(0deg,#8561cf,var(--accent));
+}
+
+.trackBars .columnFill{
+ background:linear-gradient(0deg,#176c65,#78e5bc);
+}
+
+.bars{
+ display:flex;
+ gap:5px;
+ margin:12px 0 5px;
+}
+
+.bars i{
+ flex:1;
+ height:6px;
+ border-radius:5px;
+ background:#ffffff12;
+}
+
+.bars i.on{
+ background:var(--accent);
+}
+
+.gauge{
+ position:relative;
+ width:min(84%,310px);
+ margin:12px auto 16px;
+}
+
+.gauge svg{
+ width:100%;
+ display:block;
+ overflow:visible;
+}
+
+.gaugeText{
+ position:absolute;
+ left:0;
+ right:0;
+ bottom:0;
+ text-align:center;
+}
+
+.gaugeText strong{
+ display:block;
+ font-size:41px;
+ font-weight:800;
+ letter-spacing:-2px;
+ line-height:1.2;
+}
+
+.weatherHero{
+ text-align:center;
+ padding:16px 0 22px;
+}
+
+.temp{
+ font-size:76px;
+ line-height:1.08;
+ letter-spacing:-4px;
+ font-weight:600;
+}
+
+.condition{
+ color:#e0eaf7;
+ font-size:16px;
+ margin-top:9px;
+}
+
+.hours{
+ display:flex;
+ gap:9px;
+ overflow-x:auto;
+ padding:12px 0;
+ scrollbar-width:thin;
+}
+
+.hour{
+ flex:1;
+ min-width:34px;
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ padding:8px 3px;
+ border-radius:15px;
+}
+
+.hour.current{
+ background:#ffffff12;
+ color:#fff;
+}
+
+.hour b{
+ font-size:13px;
+ color:#fff;
+}
+
+.hourBar{
+ height:79px;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ margin:6px 0;
+}
+
+.hourBar i{
+ width:13px;
+ border-radius:9px;
+ background:linear-gradient(#ffcc80,#83cfff);
+}
+
+.sun{
+ max-width:285px;
+ margin:10px auto;
+}
+
+.sun svg{
+ display:block;
+ width:100%;
+}
+
+.sunLabels{
+ display:flex;
+ justify-content:space-between;
+ text-align:center;
+ font-size:14px;
+}
+
+.sunLabels small{
+ display:block;
+}
+
+.range{
+ height:5px;
+ border-radius:5px;
+ background:#ffffff0c;
+ position:relative;
+ margin:7px 0 13px;
+}
+
+.range i{
+ position:absolute;
+ height:100%;
+ border-radius:5px;
+ background:linear-gradient(90deg,#79cfff,#ffbe73);
+}
+
+.foot{
+ text-align:center;
+ color:#a29aaa;
+ font-size:11px;
+ margin:18px 0 0;
+}
+
+.empty{
+ color:var(--muted);
+ padding:9px 0;
+ font-size:13px;
+}
+
+#tabs{
+ position:fixed;
+ display:flex;
+ left:50%;
+ transform:translateX(-50%);
+ bottom:calc(12px + env(safe-area-inset-bottom));
+ width:min(91vw,390px);
+ padding:5px;
+ border:1px solid #ffffff16;
+ border-radius:36px;
+ background:linear-gradient(135deg,#29262ffb,#19181efb);
+ box-shadow:0 7px 26px #0006;
+ z-index:100;
+}
+
+#tabs button{
+ display:flex;
+ flex:1;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ border:none;
+ color:#b8b4c0;
+ background:none;
+ font:600 11px Manrope,system-ui,sans-serif;
+ cursor:pointer;
+ border-radius:29px;
+ min-height:53px;
+ padding:7px 2px;
+ touch-action:manipulation;
+}
+
+#tabs button.active{
+ background:#ffffff12;
+ color:var(--accent);
+}
+
+#tabs svg{
+ width:21px;
+ height:21px;
+}
+
+.loading{
+ text-align:center;
+ padding-top:25vh;
+ color:var(--muted);
+}
+
+@media(max-width:350px){
+ main{padding-left:14px;padding-right:14px}
+ .event{grid-template-columns:8px 76px 1fr auto;gap:6px}
+ .metricTop{font-size:22px}
+ .tile{padding:12px}
+}
+
+@media(min-width:700px){
+ main{padding-top:32px}
+}
+.hours{scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.days{margin:15px 0 20px}
+
+/* Current-week statistics */
+.liveWeekLabel{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:18px 0 10px;
+font-size:12px;
+color:rgba(255,255,255,.72)
+}
+.liveWeek{
+display:grid;
+grid-template-columns:repeat(7,minmax(0,1fr));
+gap:4px;
+margin:10px 0 20px
+}
+.liveDate{
+text-align:center;
+min-width:0;
+font-size:10px;
+color:#bbb5ca
+}
+.liveDateRing{
+position:relative;
+width:36px;
+height:36px;
+max-width:100%;
+aspect-ratio:1;
+margin:7px auto;
+display:grid;
+place-items:center;
+border-radius:50%
+}
+.liveDateRing span{
+position:relative;
+z-index:2;
+font-size:12px;
+font-weight:700;
+color:#fff
+}
+.liveDateRing svg{
+position:absolute;
+width:100%;
+height:100%;
+inset:0;
+transform:rotate(-90deg)
+}
+.liveDate.active .liveDateRing{
+background:rgba(168,125,255,.16)
+}
+.liveDate.active{
+color:#fff;
+font-weight:700
+}
+.liveDate.future{
+opacity:.48
+}
+.liveMetrics{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin:12px 0 20px
+}
+.liveMetric{
+border:1px solid rgba(255,255,255,.065);
+background:rgba(255,255,255,.032);
+padding:16px;
+border-radius:19px;
+min-width:0
+}
+.liveMetric small{
+font-size:11px;
+opacity:.72;
+display:block
+}
+.liveMetric strong{
+display:block;
+font-weight:700;
+font-size:25px;
+line-height:1.35;
+margin:5px 0
+}
+.liveMetric em{
+font-size:11px;
+font-style:normal;
+opacity:.65;
+line-height:1.5
+}
+.liveChart{
+display:grid;
+grid-template-columns:repeat(7,minmax(0,1fr));
+align-items:end;
+gap:8px;
+padding:15px 10px 12px;
+border-radius:20px;
+background:rgba(255,255,255,.035);
+border:1px solid rgba(255,255,255,.055)
+}
+.liveColumn{
+display:flex;
+align-items:center;
+flex-direction:column;
+justify-content:end;
+min-width:0;
+font-size:10px;
+gap:7px
+}
+.liveColumn strong{
+font-size:10px;
+white-space:nowrap
+}
+.liveColumn>div{
+height:118px;
+width:76%;
+background:rgba(255,255,255,.045);
+border-radius:8px;
+display:flex;
+align-items:flex-end;
+overflow:hidden
+}
+.liveColumn i{
+display:block;
+width:100%;
+border-radius:7px
+}
+.liveColumn.future{opacity:.35}
+.liveColumn.active small{
+color:#70e4c2;
+font-weight:800
+}
+.liveCaption{
+font-size:12px;
+line-height:1.6;
+opacity:.7;
+margin:12px 0 18px
+}
+.liveInsight{
+font-size:15px;
+line-height:1.65;
+margin:20px 0
+}
+@media(max-width:360px){
+.liveDateRing{width:31px;height:31px}
+.liveMetric{padding:12px}
+.liveMetric strong{font-size:22px}
+.liveChart{gap:5px;padding:12px 6px}
+}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style id="lum">
+:root{--base:#000;--muted:#8e8e93;--edge:#ffffff14}
+body,#tabs button{font-family:Urbanist,Manrope,system-ui,sans-serif!important}
+body{background-image:radial-gradient(#ffffff12 1px,transparent 1.4px),radial-gradient(ellipse 100% 380px at 50% 0,var(--halo),transparent 92%)!important;background-size:18px 18px,100% 100%!important;background-repeat:repeat,no-repeat!important}
+#app{padding-bottom:150px!important}
+.scoreNumber,.temp,.gaugeText strong{font-family:Doto,monospace!important;font-weight:900;letter-spacing:0}
+.scoreNumber{font-size:72px}
+.score,.weatherHero,.metric,.alerts,.surface,.tile,.liveMetric,.liveChart{border:1px solid #ffffff14!important;border-radius:24px!important;background:#151517!important}
+.score,.weatherHero{border-radius:40px!important;padding:26px 16px;margin-bottom:10px}
+.score{background:#2a0a22!important;box-shadow:inset 0 0 46px 2px #d9559bb0}
+.weatherHero{background:#07071f!important;box-shadow:inset 0 0 46px 2px #5a55d6b0}
+.metrics{gap:10px;border:0;padding:0}
+.metric{padding:16px 6px}
+.metric:first-child{background:#07071f!important;box-shadow:inset 0 0 28px #5a55d699}
+.metric+.metric{background:#04150f!important;box-shadow:inset 0 0 28px #1f8a7099}
+.metric small,.scoreDetail{color:#c7c7cc}
+.alerts{padding:4px 16px;background:#1a0503!important;box-shadow:inset 0 0 26px #e2452f70}
+.liveMetric strong,.tileValue{font-size:30px}
+#tabs{background:#222225b3!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:none}
+#tabs button.active{background:#ffffff1c;color:#fff}
+.jv-add{position:fixed;z-index:101;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:62px;height:62px;border:0;border-radius:50%;background:#c8e02e;color:#111;font:800 12px/1.15 Urbanist,sans-serif}
+.jv-brief{position:absolute;z-index:50;top:14px;right:14px;min-height:44px;padding:0 16px;border:1px solid #ffffff1f;border-radius:22px;background:#ffffff14;color:#fff;font:700 13px Urbanist,sans-serif}
+@media(max-width:699px){#tabs{left:12px;transform:none;width:calc(100% - 96px)}}
+@media(min-width:700px){.jv-add{right:auto;left:calc(50% + 207px)}}
+</style>
+</head>
+
+<body data-page="now">
+
+<main id="app">
+ <div class="loading">Preparing your briefing…</div>
+</main>
+
+<nav id="tabs" aria-label="Main navigation"></nav>
+
+<script>
+"use strict";
+
+try{
+ Telegram.WebApp.ready();
+ Telegram.WebApp.expand();
+ Telegram.WebApp.setHeaderColor("#07070b");
+ Telegram.WebApp.setBackgroundColor("#07070b");
+}catch(e){}
+
+const $=id=>document.getElementById(id);
+
+const esc=value=>String(value??"").replace(
+ /[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]
+);
+
+const valid=Number.isFinite;
+
+function duration(m){
+ if(!valid(m))return "—";
+ m=Math.max(0,Math.round(m));
+ if(m<60)return m+"m";
+ let h=Math.floor(m/60),r=m%60;
+ return h+"h"+(r?" "+r+"m":"");
+}
+
+function minutes(t){
+ if(!t||!/^\d{1,2}:\d{2}$/.test(t))return null;
+ let [h,m]=t.split(":").map(Number);
+ return h*60+m;
+}
+
+function percent(n,total){
+ return valid(n)&&valid(total)&&total>0
+ ?Math.min(100,Math.max(0,100*n/total)):null;
+}
+
+function pct(n){
+ return valid(n)?Math.round(n)+"%":"—";
+}
+
+function dateIST(){
+ return new Intl.DateTimeFormat("en-GB",{
+ timeZone:"Asia/Kolkata",
+ weekday:"long",day:"numeric",month:"long"
+ }).format(new Date());
+}
+
+function isoIST(){
+ let parts=new Intl.DateTimeFormat("en-CA",{
+ timeZone:"Asia/Kolkata",
+ year:"numeric",month:"2-digit",day:"2-digit"
+ }).formatToParts(new Date());
+ let p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return `${p.year}-${p.month}-${p.day}`;
+}
+
+function dayOffset(n){
+ let d=new Date(isoIST()+"T12:00:00Z");
+ d.setUTCDate(d.getUTCDate()+n);
+ return d;
+}
+
+function iso(d){
+ return d.toISOString().slice(0,10);
+}
+
+function weekday(d){
+ return d.toLocaleDateString("en-GB",{
+ weekday:"short",timeZone:"UTC"
+ });
+}
+
+function heading(title,sub){
+ return `<header class="heading">
+ <div class="date">${esc(sub)}</div>
+ <h1>${esc(title)}</h1>
+ </header>`;
+}
+
+function section(title,content,detail="",surface=false){
+ if(!content)return "";
+ return `<section class="section">
+ <div class="sectionHead">
+ <h2>${esc(title)}</h2>
+ ${detail?`<small>${esc(detail)}</small>`:""}
+ </div>
+ <div class="${surface?"surface":""}">${content}</div>
+ </section>`;
+}
+
+function tile(label,value,detail="",colour=""){
+ return `<div class="tile">
+ <div class="tileLabel">${esc(label)}</div>
+ <div class="tileValue num ${colour}">${esc(value)}</div>
+ ${detail?`<div class="tileDetail">${esc(detail)}</div>`:""}
+ </div>`;
+}
+
+function row(a,b=""){
+ return `<div class="row">
+ <span>${esc(a)}</span>
+ ${b!==""?`<span class="num">${esc(b)}</span>`:""}
+ </div>`;
+}
+
+function ring(value,colour,size=30){
+ const known=valid(value);
+ const p=known?Math.min(100,Math.max(0,value)):0;
+ const length=2*Math.PI*17;
+ return `<svg viewBox="0 0 40 40"
+ width="${size}" height="${size}" aria-hidden="true">
+ <circle cx="20" cy="20" r="17"
+ stroke="#ffffff20" stroke-width="3.4"
+ ${known?"":'stroke-dasharray="2 4"'} fill="none"/>
+ ${p>0?`<circle cx="20" cy="20" r="17"
+ stroke="${colour}" stroke-width="3.4" stroke-linecap="round"
+ stroke-dasharray="${length*p/100} ${length}"
+ transform="rotate(-90 20 20)" fill="none"/>`:""}
+ </svg>`;
+}
+
+function gauge(n,caption){
+ let known=valid(n);
+ let p=known?Math.max(0,Math.min(100,n)):0;
+ return `<div class="gauge">
+ <svg viewBox="0 0 260 150">
+ <defs>
+ <linearGradient id="gaugeGradient">
+ <stop stop-color="#ae85ff"/>
+ <stop offset=".55" stop-color="#e09de9"/>
+ <stop offset="1" stop-color="#7de4db"/>
+ </linearGradient>
+ </defs>
+ <path d="M20 130 A110 110 0 0 1 240 130"
+ stroke="#ffffff10" stroke-width="20"
+ stroke-linecap="round" fill="none"/>
+ ${p>0?`<path d="M20 130 A110 110 0 0 1 240 130"
+ stroke="url(#gaugeGradient)" stroke-width="20"
+ stroke-linecap="round" fill="none"
+ pathLength="100" stroke-dasharray="${p} 100"/>`:""}
+ </svg>
+ <div class="gaugeText">
+ <strong>${pct(n)}</strong>
+ <small>${esc(caption)}</small>
+ </div>
+ </div>`;
+}
+
+function chart(rows,track=false){
+ if(!rows.length)return "";
+ let max=Math.max(1,...rows.map(x=>valid(x.v)?x.v:0));
+ return `<div class="chart ${track?"trackBars":""}">`+
+ rows.map(x=>{
+ let height=valid(x.v)?100*x.v/max:0;
+ return `<div class="col">
+ <span>${esc(x.text??"—")}</span>
+ <div class="columnTrack">
+ ${height>0?`<div class="columnFill"
+ style="height:${height}%"></div>`:""}
+ </div>
+ <span>${esc(x.label)}</span>
+ </div>`;
+ }).join("")+"</div>";
+}
+
+function workoutHistory(d){
+ const g=d.gtg||{};
+ const rows=Array.isArray(g.history7?.rows)
+ ?g.history7.rows:[];
+ return rows.filter(r=>r&&typeof r==="object");
+}
+
+function historyDate(r){
+ return String(r.date||"").slice(0,10);
+}
+
+
+function currentWeekData(d){
+    const p=d.performance||{};
+    const g=d.gtg||{};
+    const rows=g.history7?.rows||p.history7?.rows||[];
+    const study=p.study_week||{};
+
+    const local=new Date(Date.now()+19800000);
+    const monday=new Date(Date.UTC(
+        local.getUTCFullYear(),
+        local.getUTCMonth(),
+        local.getUTCDate()
+    ));
+
+    const index=(monday.getUTCDay()+6)%7;
+    monday.setUTCDate(monday.getUTCDate()-index);
+
+    return Array.from({length:7},(_,i)=>{
+        const dt=new Date(monday);
+        dt.setUTCDate(dt.getUTCDate()+i);
+
+        const key=dt.toISOString().slice(0,10);
+        const future=i>index;
+        const today=i===index;
+        const row=rows.find(x=>x.date===key);
+        const saved=study[key];
+
+        let done=null;
+        let target=null;
+        let mins=null;
+
+        if(!future){
+            if(today){
+                if(p.workout_known){
+                    done=p.workout_done;
+                    target=p.workout_target;
+                }else if(g.checked&&g.header_today){
+                    done=g.done;
+                    target=g.density_today?3:g.slots;
+                }
+
+                if(p.available&&p.study_minutes!=null){
+                    mins=p.study_minutes;
+                }
+            }else{
+                if(row&&row.status!=="missing"){
+                    done=row.done;
+                    target=row.target_min;
+                }
+                if(saved&&saved.done!=null){
+                    mins=saved.done;
+                }
+            }
+        }
+
+        return {
+            date:key,
+            day:dt.getUTCDate(),
+            name:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i],
+            future,today,done,target,mins,
+            pct:done!=null&&target>0
+                ?Math.min(100,100*done/target)
+                :null
+        };
+    });
+}
+
+function dailyStrip(d){
+    const days=currentWeekData(d);
+
+    return `<div class="liveWeekLabel">
+        <span>Study progress</span>
+        <span>This week</span>
+    </div>
+    <div class="liveWeek">
+    ${days.map(x=>{
+        const sw=(d.performance||{}).study_week||{};
+        const goal=x.today?(d.performance||{}).study_target:(sw[x.date]||{}).target;
+        const value=x.mins!=null&&goal>0?Math.min(100,100*x.mins/goal):null;
+        const progress=value==null?0:value;
+        const label=x.future?"Upcoming":
+            value==null?"No study target recorded":
+            `${duration(x.mins)} of ${duration(goal)} study`;
+        const color="#bc99ff";
+
+        return `<div class="liveDate ${
+            x.today?"active":x.future?"future":""
+        }" aria-label="${x.name}: ${esc(label)}"
+        title="${esc(label)}">
+        ${x.name}
+        <div class="liveDateRing">
+            <svg viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="17"
+                fill="none" stroke="#ffffff24"
+                stroke-width="3"
+                ${value==null?'stroke-dasharray="3 4"':""}/>
+                <circle cx="20" cy="20" r="17"
+                fill="none" pathLength="100"
+                stroke="${color}" stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="${progress} 100"
+                opacity="${progress>0?1:0}"/>
+            </svg>
+            <span>${x.day}</span>
+        </div>
+        </div>`;
+    }).join("")}
+    </div>`;
+}
+
+function liveMetric(label,value,caption,color){
+    return `<div class="liveMetric">
+        <small>${esc(label)}</small>
+        <strong style="color:${color||"#fff"}">
+            ${esc(String(value))}
+        </strong>
+        <em>${esc(caption)}</em>
+    </div>`;
+}
+
+function liveChart(days,field){
+    const study=field==="mins";
+    const values=days.map(x=>x[field]).filter(x=>x!=null);
+    const maximum=Math.max(
+        study?60:1,
+        ...values,
+        ...(study?[]:days.map(x=>x.target||0))
+    );
+
+    return `<div class="liveChart">
+    ${days.map(x=>{
+        const v=x[field];
+        const height=v==null?0:100*v/maximum;
+        const label=x.future?"":v==null?"—":
+            study?duration(v):String(v);
+
+        const fill=study
+            ?"linear-gradient(#c8a6ff,#7653bc)"
+            :"linear-gradient(#7be9c6,#217b6e)";
+
+        return `<div class="liveColumn ${
+            x.future?"future":x.today?"active":""
+        }">
+        <strong>${esc(label)}</strong>
+        <div>
+            <i style="height:${height}%;background:${fill}"></i>
+        </div>
+        <small>${x.name}</small>
+        </div>`;
+    }).join("")}
+    </div>`;
+}
+
+
+function score(p){
+ let known=valid(p.score);
+ let earned=valid(p.workout_points)?p.workout_points:
+ valid(p.study_points)?p.study_points:null;
+ let value=known?p.score:earned;
+ let label=known?"Daily Score":
+ valid(earned)?"Points earned":"Daily Score";
+ let detail=known?"Out of 100":
+ valid(earned)?"Provisional · awaiting remaining data":
+ "Awaiting records";
+ return `<div class="score">
+ <div class="scoreNumber num">${value??"—"}</div>
+ <div class="scoreTitle">${label}</div>
+ <div class="scoreDetail">${detail}</div>
+ </div>`;
+}
+
+function metrics(p){
+ let study=p.study_target
+ ?duration(p.study_minutes)+" / "+duration(p.study_target)
+ :p.available?duration(p.study_minutes)+" studied":"Awaiting data";
+ let work=p.workout_known
+ ?p.workout_done+" / "+(p.density?"3–4":p.workout_target)+
+ (p.density?" + Density":" slots")
+ :"Awaiting record";
+ return `<div class="metrics">
+ <div class="metric">
+ <div class="metricTop accent">
+ ${pct(p.study_percent)}
+ ${ring(p.study_percent,"#c7a6ff")}
+ </div>
+ <div class="metricName">Independent study</div>
+ <small>${esc(study)}</small>
+ ${p.available&&!p.study_target?
+ "<small>Target unplanned</small>":""}
+ </div>
+ <div class="metric">
+ <div class="metricTop good">
+ ${pct(p.workout_percent)}
+ ${ring(p.workout_percent,"#70e3bf")}
+ </div>
+ <div class="metricName">Workout</div>
+ <small>${esc(work)}</small>
+ ${p.workout_asof?
+ `<small>Synced ${esc(p.workout_asof)}</small>`:""}
+ </div>
+ </div>`;
+}
+
+function cleanText(text){
+ return String(text||"")
+ .replace(/^Flag:\s*tomorrow_underbuilt$/i,
+ "Tomorrow's study plan needs attention.")
+ .replace(/^Flag:\s*/i,"")
+ .replace(/_/g," ")
+ .replace(/(\d+)\s*min(?:utes)?\b/gi,
+ (_,n)=>duration(Number(n)));
+}
+
+function coach(d,p){
+ let lines=[];
+ if(!p.available){
+ lines.push("Your calendar needs a fresh update, Sir.");
+ }else if(!p.study_target){
+ lines.push("There's no independent study target on today's calendar, Sir.");
+ }else if(p.study_met&&p.workout_percent>=100){
+ lines.push("Both targets met, Sir.");
+ }else if(p.study_met){
+ lines.push("Today's study target is complete, Sir.");
+ }else{
+ if(p.missed_minutes>0){
+ lines.push(duration(p.missed_minutes)+
+ " of planned study was missed, Sir.");
+ }
+ lines.push(duration(p.study_left)+
+ " remains towards today's study target.");
+ if(p.study_left>p.upcoming_minutes&&p.upcoming_minutes>=0){
+ lines.push("The remaining planned blocks don't cover all of it.");
+ }
+ }
+ if(p.workout_known&&p.workout_done>0&&
+ p.workout_done<3&&!p.density){
+ let remaining=3-p.workout_done;
+ lines.push(remaining+" more normal slot"+
+ (remaining===1?"":"s")+" would meet the consistency minimum.");
+ }
+ if(p.available&&!p.workout_known){
+ lines.push("Today's workout record is pending.");
+ }
+ return `<div class="briefing">${esc(lines.join(" "))}</div>`;
+}
+
+function savedBriefing(d,key){
+ let text=d.sums?.[key];
+ if(!text)return "";
+ return `<div class="briefing">
+ ${esc(text)}
+ <small>J.A.R.V.I.S. briefing${
+ d.sums_at?" · Written "+esc(d.sums_at):""}</small>
+ </div>`;
+}
+
+function notices(d){
+ let important=d.triage?.important||[];
+ let minor=d.triage?.minor||[];
+ let seen=new Set();
+ function clean(items){
+ return items.map(cleanText).filter(t=>{
+ let key=t.toLowerCase().trim();
+ if(!key||seen.has(key))return false;
+ if(/^nothing urgent\.?$/i.test(key))return false;
+ if(/^whatsapp:\s*nothing urgent/i.test(key))return false;
+ if(/^no study blocks left today\.?$/i.test(key))return false;
+ if(/^tomorrow's study plan needs attention/i.test(key)&&
+ important.some(x=>/^tomorrow:.*no s blocks/i.test(x)))return false;
+ seen.add(key);
+ return true;
+ });
+ }
+ let a=clean(important);
+ let m=clean(minor);
+ let wa=String(d.wa||"").trim();
+ if(wa&&!/^nothing urgent\.?$/i.test(wa)&&
+ ![...a,...m].some(x=>x.includes(wa))){
+ a.push(wa);
+ }
+ let flags=clean((d.flags||[]).map(f=>"Flag: "+f));
+ a.push(...flags);
+ let html="";
+ if(a.length){
+ html+=section("Important",
+ `<div class="alerts">${a.map(x=>row(x)).join("")}</div>`);
+ }
+ if(m.length){
+ html+=section("Other updates",
+ m.map(x=>row(x)).join(""));
+ }
+ return html;
+}
+
+function timeline(d){
+ const blocks=d.blocks||[];
+ let colours={
+ done:"#70dbb2",missed:"#ed9b7b",
+ now:"#f5d5ff",next:"#ac8bf5"
+ };
+ let segments=blocks.map(b=>{
+ let a=minutes(b.start),z=minutes(b.end);
+ if(!valid(a)||!valid(z)||z<=a)return "";
+ let colour=colours[b.state]||"#6986a8";
+ if(b.state==="next"&&
+ !["selfstudy","unreg"].includes(b.kind)){
+ colour="#618dc0";
+ }
+ return `<i style="left:${a/14.4}%;
+ width:${(z-a)/14.4}%;background:${colour}"></i>`;
+ }).join("");
+ let bar=blocks.length?`
+ <div class="timelineBar">
+ ${segments}
+ ${valid(d.nowm)?`<i class="cursor"
+ style="left:${d.nowm/14.4}%"></i>`:""}
+ </div>
+ <div class="axis">
+ <span>00:00</span><span>06:00</span>
+ <span>12:00</span><span>18:00</span><span>24:00</span>
+ </div>`:"";
+ let list=blocks.map(b=>{
+ let label={
+ done:"Done",missed:"Missed",now:"Now",next:"Later"
+ }[b.state]||"";
+ return `<div class="event">
+ <i class="dot" style="background:${
+ colours[b.state]||"#888"}"></i>
+ <span class="eventTime num">
+ ${esc(b.start||"")}–${esc(b.end||"")}</span>
+ <span class="eventName">${esc(b.name)}</span>
+ <span class="eventState">${label}</span>
+ </div>`;
+ }).join("");
+ return section("Today's timeline",bar+
+ (list||'<div class="empty">No calendar blocks listed.</div>'),
+ d.asof?"Synced "+d.asof:"");
+}
+
+function report(d){
+ let r={...(d.report||{})};
+let seen=new Set([...(d.triage?.important||[]),...(d.triage?.minor||[])].map(x=>cleanText(x).trim().toLowerCase()));
+for(let k of ["done","wrong","improve","left"]){
+r[k]=(r[k]||[]).filter(x=>{
+let t=cleanText(x).trim().toLowerCase();
+if(!t||seen.has(t))return false;
+if(d.performance?.workout_known&&/^gtg[: ]+\d+ (of|\/)/i.test(t))return false;
+seen.add(t);
+return true;
+});
+}
+ if(d.mode!=="night"){
+ let left=(r.left||[]).filter(x=>
+ !/^nothing left today\.?$/i.test(String(x).trim()));
+ return left.length?
+ section("Still to do",left.map(x=>row(x)).join("")):"";
+ }
+ let h="";
+ for(let [title,key] of [
+ ["Completed","done"],
+ ["What slipped","wrong"],
+ ["Tomorrow's priorities","improve"]
+ ]){
+ if(r[key]?.length){
+ h+=section(title,r[key].map(x=>row(x)).join(""));
+ }
+ }
+ if(r.tomorrow)h+=section("Tomorrow",row(r.tomorrow));
+ if(r.note)h+=`<div class="foot">${esc(r.note)}</div>`;
+ return h;
+}
+
+function today(d){
+ let p=d.performance||{};
+ let h=Math.floor(d.nowm/60);
+ let greeting=h<12?"morning":h<17?"afternoon":"evening";
+ let current=d.current?.[0];
+ let next=d.next?.[0];
+ let status=current?`${current.name} · ${current.start}–${current.end}`:
+ next?`Free until ${next.start}`:"No upcoming activity listed";
+ let html=heading("Good "+greeting+", Sir.",dateIST());
+ html+=dailyStrip(d);
+html+=score(p);
+ html+=metrics(p);
+ html+=coach(d,p);
+ 
+ html+=notices(d);
+ html+=section("Right now",row(status));
+ html+=timeline(d);
+ html+=report(d);
+ if(d.sums?.now){
+ html+=section("Earlier briefing",savedBriefing(d,"now"));
+ }
+ return html;
+}
+
+
+function progress(d){
+    const p=d.performance||{};
+    const g=d.gtg||{};
+    const days=currentWeekData(d);
+
+    const recorded=days.filter(x=>x.done!=null);
+    const finished=recorded.filter(x=>!x.today);
+    const minimum=g.count_rule||3;
+    const counted=recorded.filter(x=>x.done>=minimum);
+    const met=recorded.filter(
+        x=>x.target>0&&x.done>=x.target
+    );
+
+    const studyDays=days.filter(x=>x.mins!=null);
+    const studyTotal=studyDays.reduce((a,x)=>a+x.mins,0);
+    const workoutTotal=recorded.reduce((a,x)=>a+x.done,0);
+    const today=days.find(x=>x.today);
+    const green="#78e7c5";
+    const purple="#ccb1ff";
+    const amber="#ffc979";
+
+    const time=v=>v==null?"—":duration(v);
+
+    let html=heading("Progress",dateIST());
+
+    html+=section("Independent study",
+        `<div class="liveMetrics">`+
+        liveMetric(
+            "Studied today",
+            time(p.study_minutes),
+            p.study_target!=null
+                ?"Target: "+duration(p.study_target)
+                :"Original target unconfirmed",
+            green
+        )+
+        liveMetric(
+            "Revision",
+            time(p.revision_minutes),
+            "MR and BCR · separate from score",
+            purple
+        )+
+        liveMetric(
+            "Missed",
+            time(p.missed_minutes),
+            "Elapsed planned study",
+            amber
+        )+
+        liveMetric(
+            "Remaining",
+            time(p.study_left),
+            p.study_target!=null
+                ?"Towards today's target"
+                :"Awaiting a confirmed target"
+        )+
+        `</div>`
+    );
+
+    html+=section("Study this week",
+        liveChart(days,"mins")+
+        `<div class="liveCaption">${
+            studyDays.length
+            ?duration(studyTotal)+" recorded across "+
+             studyDays.length+" day"+
+             (studyDays.length===1?"":"s")
+            :"No recorded study totals yet"
+        }. Missing days are not counted as zero.</div>`
+    );
+
+    let workoutText="Today's workout has not been recorded.";
+
+    if(today.done!=null){
+        const left=Math.max(0,minimum-today.done);
+        workoutText=left
+            ?`${left} more normal slot${left===1?"":"s"} to reach the consistency minimum.`
+            :"Consistency minimum reached.";
+
+        if(today.target>0&&today.done>=today.target){
+            workoutText="Today's workout target has been reached.";
+        }
+    }
+
+    html+=section("Today's workout",
+        `<div class="liveMetrics">`+
+        liveMetric(
+            "Normal slots",
+            today.done==null?"—":
+                today.done+" / "+(today.target??"—"),
+            g.asof?"Synced "+g.asof:"Sync time unavailable",
+            green
+        )+
+        liveMetric(
+            "Completion",
+            today.pct==null?"—":Math.round(today.pct)+"%",
+            today.target===3&&g.density_today
+                ?"Density day"
+                :"Daily workout target",
+            green
+        )+
+        `</div>
+        <div class="liveCaption">${esc(workoutText)}</div>`+
+        (g.density_status?
+            `<div class="liveCaption">${esc(g.density_status)}</div>`:"")
+    );
+
+    html+=section("Workouts this week",
+        liveChart(days,"done")+
+        `<div class="liveCaption">
+        ${recorded.length
+            ?workoutTotal+" normal slots recorded"
+            :"No recorded slots yet"}
+        · Monday to Sunday</div>`
+    );
+
+    const completedMin=finished.filter(x=>x.done>=minimum);
+    const completedTarget=finished.filter(
+        x=>x.target>0&&x.done>=x.target
+    );
+    const eligible=finished.filter(x=>x.target>0);
+
+    html+=section("Consistency",
+        `<div class="liveMetrics">`+
+        liveMetric(
+            "Minimum reached",
+            recorded.length?String(counted.length):"—",
+            "Days this week, including today",
+            green
+        )+
+        liveMetric(
+            "Full target reached",
+            recorded.length?String(met.length):"—",
+            "Days this week, including today",
+            purple
+        )+
+        liveMetric(
+            "Completed days",
+            finished.length
+                ?completedMin.length+" / "+finished.length
+                :"—",
+            "Minimum reached on recorded past days"
+        )+
+        liveMetric(
+            "Full-target consistency",
+            eligible.length
+                ?Math.round(100*completedTarget.length/eligible.length)+"%"
+                :"—",
+            "Completed days only"
+        )+
+        `</div>`
+    );
+
+    html+=`<div class="liveCaption">
+    Today's activity is included in the graphs.
+    Today's unfinished targets are not counted as failures.
+    Future and unrecorded days are excluded.
+    </div>`;
+
+    return html;
+}
+
+
+function sunArc(w,now){
+ let r=minutes(w.sunrise),s=minutes(w.sunset);
+ if(!valid(r)||!valid(s)||s<=r)return "";
+ let f=Math.max(0,Math.min(1,(now-r)/(s-r)));
+ let x=120-100*Math.cos(Math.PI*f);
+ let y=110-100*Math.sin(Math.PI*f);
+ let day=now>=r&&now<=s;
+ let middle=day?duration(s-now)+" left":
+ now<r?"Before sunrise":"After sunset";
+ return `<div class="sun">
+ <svg viewBox="0 0 240 125">
+ <defs>
+ <linearGradient id="sunColour">
+ <stop stop-color="#ff9876"/>
+ <stop offset=".5" stop-color="#ffdc72"/>
+ <stop offset="1" stop-color="#c78bfa"/>
+ </linearGradient>
+ </defs>
+ <line x1="10" y1="110" x2="230" y2="110"
+ stroke="#ffffff24" stroke-dasharray="3 5"/>
+ <path d="M20 110A100 100 0 0 1 220 110"
+ stroke="url(#sunColour)" stroke-width="3"
+ fill="none" stroke-linecap="round"/>
+ ${day?`<circle cx="${x}" cy="${y}" r="13"
+ fill="#ffce6633"/>
+ <circle cx="${x}" cy="${y}" r="7" fill="#ffcf69"/>`:""}
+ </svg>
+ <div class="sunLabels">
+ <div>${esc(w.sunrise)}<small>Sunrise</small></div>
+ <div class="amber">${esc(middle)}</div>
+ <div>${esc(w.sunset)}<small>Sunset</small></div>
+ </div>
+ </div>`;
+}
+
+function forecast(rows){
+ if(!Array.isArray(rows))return "";
+ rows=rows.filter(r=>valid(r.lo)&&valid(r.hi));
+ if(!rows.length)return "";
+ let lo=Math.min(...rows.map(r=>r.lo));
+ let hi=Math.max(...rows.map(r=>r.hi));
+ let scale=hi-lo||1;
+ return section("Forecast",rows.map(r=>{
+ let left=100*(r.lo-lo)/scale;
+ let width=100*(r.hi-r.lo)/scale;
+ return `${row(r.d+" · "+(r.cond||""),
+ `${r.lo}° – ${r.hi}°${
+ valid(r.rain)?" · "+r.rain+"%":""}`)}
+ <div class="range"><i style="left:${left}%;
+ width:${width}%"></i></div>`;
+ }).join(""),rows.length+" days",true);
+}
+
+function weather(d){
+ let w=d.weather||{};
+ let H=(w.hourly||[]).filter(x=>valid(x.t));
+ let night=d.hour<6||d.hour>=19;
+ let raining=/rain|shower|storm/i.test(w.line||"");
+ let hot=w.now_temp>=32;
+ document.body.style.setProperty("--halo",
+ night?"#1d2857":raining?"#28485c":
+ hot?"#79422b":"#155888");
+ document.body.style.setProperty("--halo2",
+ night?"#291a4e":hot?"#5d3140":"#19395d");
+ let html=heading("Weather","Local weather");
+ html+=`<div class="weatherHero">
+ <div class="temp num">${
+ valid(w.now_temp)?esc(w.now_temp)+"°":"—"}</div>
+ ${valid(w.feels)?
+ `<div class="condition">Feels like ${esc(w.feels)}°</div>`:""}
+ <div class="muted">${esc(w.line||"Weather unavailable")}</div>
+ </div>`;
+ if(H.length){
+ let min=Math.min(...H.map(x=>x.t));
+ let max=Math.max(...H.map(x=>x.t));
+ html+=section("Hourly temperature",
+ `<div class="hours">${H.map(x=>{
+ let height=15+60*(x.t-min)/(max-min||1);
+ return `<div class="hour ${x.h===d.hour?"current":""}">
+ <b>${Math.round(x.t)}°</b>
+ <div class="hourBar">
+ <i style="height:${height}px"></i>
+ </div>
+ <div>${x.h===d.hour?"Now":esc(x.h)+":00"}</div>
+ <small>${x.r>=10?esc(x.r)+"%":""}</small>
+ </div>`;
+ }).join("")}</div>`);
+ }
+ html+=section("Daylight",sunArc(w,d.nowm));
+ let rain=H.map(x=>x.r).filter(valid);
+ let values=[
+ ["Humidity",w.hum,"%"],
+ ["Wind",w.wind," km/h"],
+ ["Peak UV",w.uvmax,""],
+ ["Peak rain chance",rain.length?Math.max(...rain):null,"%"]
+ ].filter(x=>valid(x[1]));
+ if(values.length){
+ html+=section("Conditions",
+ `<div class="grid">${values.map(x=>
+ tile(x[0],x[1]+x[2])).join("")}</div>`);
+ }
+ html+=forecast(w.week);
+ if(!w.week?.length&&w.tomorrow){
+ html+=section("Tomorrow",row(w.tomorrow));
+ }
+ if(d.sums?.sky){
+ html+=section("Weather briefing",savedBriefing(d,"sky"));
+ }
+ return html;
+}
+
+function week(d){
+ let days=Array.isArray(d.days)?d.days:[];
+ let complete=valid(d.done)&&valid(d.missed)
+ ?percent(d.done,d.done+d.missed):null;
+ let html=heading("Weekly review",d.stamp||"This week");
+ html+=gauge(complete,"Calendar blocks completed");
+ html+=`<div class="grid">
+ ${tile("Recorded study",duration(d.total),
+ "Calendar total","accent")}
+ ${tile("Daily average",duration(d.avg),
+ "Across recorded days")}
+ ${tile("Completed blocks",d.done??"—","","good")}
+ ${tile("Missed blocks",d.missed??"—","","bad")}
+ </div>`;
+ if(days.length){
+ let data=days.map(x=>({
+ v:x.study_min,
+ text:valid(x.study_min)?
+ (x.study_min/60).toFixed(1)+"h":"—",
+ label:String(x.d||"").split(" ")[0]
+ }));
+ html+=section("Study distribution",
+ chart(data)+
+ '<div class="muted">Hours per recorded day</div>',
+ "",true);
+ html+=section("Daily breakdown",days.map(x=>{
+ let missing=x.missed||[];
+ return row(x.d,
+ valid(x.study_min)?duration(x.study_min):"No data")+
+ (missing.length?`<small>Missed: ${
+ esc(missing.join(", "))}</small>`:"");
+ }).join(""));
+ }
+ let records=workoutHistory(cache.auto||{});
+ if(records.length){
+ let known=records.filter(r=>
+ r.status!=="missing"&&valid(r.done));
+ let counted=known.filter(r=>r.done>=3).length;
+ let met=known.filter(r=>
+ valid(r.target_min)&&r.done>=r.target_min).length;
+ html+=section("Workout review",
+ `<div class="grid">
+ ${tile("Consistency",known.length?
+ counted+" / "+known.length:"—",
+ "Three or more normal slots","good")}
+ ${tile("Full target",known.length?
+ met+" / "+known.length:"—",
+ "Daily normal-slot target","accent")}
+ </div>`+
+ known.map(r=>row(historyDate(r),
+ r.done+" / "+(r.density?"3–4":r.target_min)+
+ (r.density?" + Density":""))).join(""),
+ "Last 7 completed days");
+ }else if(valid(d.gtg_met)&&d.gtg_days>0){
+ html+=section("Workout consistency",
+ row("Three-slot minimum",
+ d.gtg_met+" / "+d.gtg_days)+
+ '<div class="muted">Weekly report coverage. Not full-target achievement.</div>');
+ }
+ if(d.went?.length){
+ html+=section("What slipped",d.went.map(x=>
+ row(cleanText(x))).join(""));
+ }
+ if(d.improve?.length){
+ html+=section("Next week",d.improve.map(x=>
+ row(cleanText(x))).join(""));
+ }
+ html+=forecast(d.weather?.week);
+ if(d.limit)html+=`<div class="foot">${esc(d.limit)}</div>`;
+ return html;
+}
+
+const icons={
+ now:"M3 10L12 3L21 10V21H15V14H9V21H3Z",
+ track:"M4 19V13M10 19V8M16 19V4M22 19H2",
+ sky:"M6 18H18A4 4 0 0 0 18 10A6 6 0 0 0 6 10A4 4 0 0 0 6 18Z",
+ week:"M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H10M14 15H16"
+};
+
+const labels={
+ now:"Today",track:"Progress",sky:"Weather",week:"Week"
+};
+
+const params=new URLSearchParams(location.search);
+
+let tab=params.get("view")==="week"?"week":
+ Object.keys(labels).find(k=>k===params.get("tab"))||"now";
+
+const cache={auto:null,week:null};
+const pending={};
+const fetched={auto:0,week:0};
+
+function navigation(){
+ $("tabs").innerHTML=Object.keys(labels).map(k=>
+ `<button data-tab="${k}"
+ class="${k===tab?"active":""}"
+ ${k===tab?'aria-current="page"':""}>
+ <svg viewBox="0 0 24 24" fill="none"
+ stroke="currentColor" stroke-width="1.8"
+ stroke-linecap="round" stroke-linejoin="round">
+ <path d="${icons[k]}"/></svg>
+ ${labels[k]}</button>`).join("");
+}
+
+function render(){
+ document.body.dataset.page=tab;
+ document.body.style.removeProperty("--halo");
+ document.body.style.removeProperty("--halo2");
+ navigation();
+ let data=cache[tab==="week"?"week":"auto"];
+ if(!data){
+ $("app").innerHTML=
+ '<div class="loading">Preparing your briefing…</div>';
+ return;
+ }
+ try{
+ $("app").innerHTML=({
+ now:today,track:progress,sky:weather,week
+ })[tab](data);
+ }catch(e){
+ console.error("Render error",e);
+ $("app").innerHTML=heading(labels[tab],"Log")+
+ '<div class="empty">This page could not be displayed.</div>';
+ }
+}
+
+async function getData(mode,force=false){
+ if(pending[mode])return pending[mode];
+ if(!force&&cache[mode]&&Date.now()-fetched[mode]<180000){
+ return cache[mode];
+ }
+ pending[mode]=(async()=>{
+ const response=await fetch("data?mode="+mode,{
+ cache:"no-store"
+ });
+ if(!response.ok)throw Error("Request failed");
+ let data=await response.json();
+ if(data.error)throw Error("Data unavailable");
+ cache[mode]=data;
+ fetched[mode]=Date.now();
+ return data;
+ })();
+ try{
+ return await pending[mode];
+ }finally{
+ delete pending[mode];
+ }
+}
+
+async function refresh(force=false){
+ let target=tab==="week"?"week":"auto";
+ try{
+ await getData(target,force);
+ if((tab==="week"?"week":"auto")===target)render();
+ }catch(e){
+ if(!cache[target]){
+ $("app").innerHTML=heading(labels[tab],"Log")+
+ '<p class="empty">Unable to load the latest information. Reopen Log to retry.</p>';
+ }else if(!$("stale")){
+ $("app").insertAdjacentHTML("afterbegin",
+ '<div class="muted" id="stale">Showing saved information. Update unsuccessful.</div>');
+ }
+ }
+}
+
+function show(next){
+ if(!Object.hasOwn(labels,next)||next===tab)return;
+ tab=next;
+ let u=new URL(location.href);
+ u.searchParams.delete("view");
+ u.searchParams.delete("tab");
+ if(tab==="week")u.searchParams.set("view","week");
+ else if(tab!=="now")u.searchParams.set("tab",tab);
+ history.replaceState(null,"",u);
+ render();
+ window.scrollTo(0,0);
+ refresh();
+}
+
+$("tabs").addEventListener("click",e=>{
+ let k=e.target.closest("button")?.dataset.tab;
+ if(k)show(k);
+});
+
+render();
+refresh();
+
+setInterval(()=>{
+ if(!document.hidden)refresh(true);
+},180000);
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)refresh();
+});
+</script>
+<script>
+if(location.hostname.endsWith('github.io')){
+var b=document.createElement('button');
+b.textContent='Set target';
+b.style.cssText='position:fixed;left:14px;bottom:88px;z-index:999;padding:10px 16px;border-radius:20px;border:1px solid #6d5a9c;background:#21163a;color:#fff';
+b.onclick=function(){
+  var h=parseFloat(prompt("Today's study target in hours (0.5 to 15)"));
+  if(!(h>=0.5&&h<=15))return;
+  var k=localStorage.getItem('jk')||(prompt('Paste your jarvis-send key')||'').trim();
+  if(!k)return;
+  var body=JSON.stringify({minutes:Math.round(h*60),date:new Date(Date.now()+19800000).toISOString().slice(0,10)});
+  var x=new XMLHttpRequest();
+  x.open('PUT','https://api.github.com/repos/Aaditya630/Jarvis-inbox/contents/goals/'+Date.now()+'.json');
+  x.setRequestHeader('Authorization','Bearer '+k);
+  x.onload=function(){
+    if(x.status===201){localStorage.setItem('ji',k);alert('Sent. Reopen the app in a few minutes.');}
+    else{localStorage.removeItem('ji');alert('Not sent, error '+x.status);}
+  };
+  x.onerror=function(){alert('Not sent. Check your internet.');};
+  x.send(JSON.stringify({message:'target',content:btoa(body)}));
+};
+document.body.appendChild(b);
+}
+</script>
+<script>
+addEventListener('load',function(){
+  document.querySelectorAll('button').forEach(function(b){
+    var t=b.textContent.trim();
+    var c=t==='Set target'?'jv-add':t.indexOf('Brief')===0?'jv-brief':'';
+    if(c){b.style.cssText='';b.className=c;}
+  });
+});
+</script>
+<style id="lum2">
+/* navbar */
+#tabs{left:50%!important;transform:translateX(-50%)!important;width:max-content!important;gap:6px;padding:6px;background:#0c0c0eee!important;border:1px solid #ffffff1a}
+#tabs button{flex:none!important;width:54px;height:54px;min-height:54px;padding:0;border-radius:50%!important;border:1px solid #ffffff26!important;font-size:0!important;color:#fff}
+#tabs button.active{background:#fff!important;color:#000!important;border-color:#fff!important}
+@media(max-width:899px){body:has(.jv-add) #tabs{left:calc(50% - 159px)!important;transform:none!important}.jv-add{right:auto!important;left:calc(50% + 97px)!important}}
+/* score dial */
+.score{position:relative;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score::before{content:"";position:absolute;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 225deg,#ffc04e calc(var(--p,0)*2.7deg),#ffffff30 0 270deg,#0000 0);-webkit-mask-image:repeating-conic-gradient(from 225deg,#000 0 1.8deg,#0000 1.8deg 6deg),radial-gradient(closest-side,#0000 84%,#000 85%);mask-image:repeating-conic-gradient(from 225deg,#000 0 1.8deg,#0000 1.8deg 6deg),radial-gradient(closest-side,#0000 84%,#000 85%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.scoreDetail{max-width:160px}
+/* dot graphs */
+.liveChart,.surface .chart{padding:18px 10px 12px}
+.liveColumn>div,.columnTrack{width:27px!important;max-width:100%;height:126px!important;border-radius:0!important;background:radial-gradient(circle,#ffffff1c 2.6px,#0000 3.2px) center bottom/9px 9px!important}
+.liveColumn i,.columnFill{position:relative;border-radius:0!important;background:radial-gradient(circle,#a996ff 3px,#0000 3.6px) center bottom/9px 9px!important}
+.liveColumn i[style*="7be9c6"],.trackBars .columnFill{background:radial-gradient(circle,#4fe0b5 3px,#0000 3.6px) center bottom/9px 9px!important}
+.liveColumn i::after,.columnFill::after{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;border-radius:4px;background:#fff}
+.liveColumn i[style^="height:0%"]{display:none}
+.hourBar i{width:18px!important;border-radius:0!important;background:radial-gradient(circle,#8bd5ff 3px,#0000 3.6px) center bottom/9px 9px!important}
+/* richer cards */
+.score{background:radial-gradient(ellipse at 50% 50%,#1c0616 35%,#5c1644 80%,#b8437f)!important;box-shadow:inset 0 0 30px #ff9fd060!important}
+.metric:first-child{background:radial-gradient(ellipse at 50% 50%,#07071f 30%,#1c1b66 75%,#5a55d6)!important}
+.metric+.metric{background:radial-gradient(ellipse at 50% 50%,#04150f 30%,#0c3d31 75%,#1f8a70)!important}
+/* desktop dashboard */
+@media(min-width:900px){
+#app{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;columns:auto!important;column-gap:18px!important;align-items:start;max-width:1180px!important;margin:0 auto!important;padding:92px 28px 60px!important}
+#app>*{grid-column:1/-1!important;grid-row:auto!important;min-width:0}
+#app>.score,#app>.metrics{grid-column:span 2!important;align-self:stretch;height:340px;margin:0}
+#app>.metrics{gap:18px}
+#app>.metrics .metric{display:flex;flex-direction:column;justify-content:center;border-radius:40px!important}
+#app>.section{grid-column:span 2!important}
+#tabs{top:14px;bottom:auto!important;border-radius:40px}
+#tabs button{width:auto;height:42px;min-height:42px;flex-direction:row!important;gap:8px;padding:0 18px;border-radius:24px!important;border-color:#0000!important;font-size:13px!important}
+.jv-add{left:auto!important;right:28px!important;bottom:28px!important}
+}
+</style>
+<script>
+(function(){
+  var app=document.getElementById('app');
+  function dial(){
+    var c=app.querySelector('.score');
+    if(c)c.style.setProperty('--p',parseFloat(c.querySelector('.scoreNumber').textContent)||0);
+  }
+  new MutationObserver(dial).observe(app,{childList:true});dial();
+})();
+</script>
+<style>@media(min-width:1000px){#app{max-width:1200px!important;columns:2;column-gap:48px}#app>*{break-inside:avoid}}</style>
+<button onclick="talk()" style="position:fixed;right:16px;bottom:100px;z-index:99;padding:12px 18px;border:0;border-radius:24px;background:#bc99ff">Brief me</button>
+<script>function talk(){var t=[].map.call(document.querySelectorAll(".briefing,.alerts"),function(e){return e.innerText}).join(". ");var u=new SpeechSynthesisUtterance(t||"Nothing to brief on this page, Sir.");u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)}</script><script>navigator.serviceWorker&&navigator.serviceWorker.register("sw.js")</script></body>
+</html>
